@@ -1,0 +1,16 @@
+# Seeed XIAO ESP32S3 on the Worker Safety carrier board (hardware/pcb). Build:
+#   idf.py -B build_xiao -D SDKCONFIG=build_xiao/sdkconfig \
+#          -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.xiao_esp32s3" set-target esp32s3 build
+# Pins as routed on the carrier (XIAO pin names in brackets):
+CONFIG_SAFETY_I2C_SDA=8
+# SDA = GPIO8 [D9], SCL = GPIO7 [D8]: GY-521 (J2) and MAX30102 (J3)
+CONFIG_SAFETY_I2C_SCL=7
+# button SW1 to GND, 10k pull-up: GPIO4 [D3]
+CONFIG_SAFETY_BUTTON_GPIO=4
+# buzzer MOSFET Q1: GPIO44 [D7]; vibration motor MOSFET Q2: GPIO9 [D10]
+CONFIG_SAFETY_BUZZER_GPIO=44
+CONFIG_SAFETY_VIBRATION_GPIO=9
+# status LED1 (active high): GPIO5 [D4]
+CONFIG_SAFETY_LED_GPIO=5
+# The XIAO's USB-C port is the chip's own USB: logs go there, and GPIO43/44 (UART0) are free
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y

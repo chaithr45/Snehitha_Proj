@@ -44,7 +44,11 @@ FIRMWARE_DIR = os.path.join(HERE, "firmware")
 SPARK_POINTS = 180            # recent telemetry points kept per worker for the overview charts
 RECENT_ALERTS = 1000          # alerts kept in memory (all of them stay in SQLite)
 SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
-FIRMWARE_CHIPS = (("esp32", "ESP32"), ("esp32s3", "ESP32-S3"))
+# (image name, chip family, hardware): the browser flasher picks a build by chip family, so
+# each kind of hardware gets its own manifest (both DevKit S3 and the XIAO are ESP32-S3)
+FIRMWARE_BUILDS = (("esp32", "ESP32", "devkit"), ("esp32s3", "ESP32-S3", "devkit"),
+                   ("xiao_esp32s3", "ESP32-S3", "carrier"))
+FIRMWARE_LABELS = {"carrier": "XIAO ESP32S3 carrier board"}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS workers(id TEXT PRIMARY KEY, name TEXT, note TEXT, first_seen REAL,
@@ -88,8 +92,8 @@ def lan_addresses():
 def firmware_files():
     if not os.path.isdir(FIRMWARE_DIR):
         return []
-    return [(chip, fam) for chip, fam in FIRMWARE_CHIPS
-            if os.path.isfile(os.path.join(FIRMWARE_DIR, f"worker_safety_{chip}.bin"))]
+    return [(name, fam, hw) for name, fam, hw in FIRMWARE_BUILDS
+            if os.path.isfile(os.path.join(FIRMWARE_DIR, f"worker_safety_{name}.bin"))]
 
 
 class Station:
@@ -593,15 +597,17 @@ def make_handler(station, password=None):
                                             addresses=ips, device_urls=[f"http://{ip}:{port}" for ip in ips],
                                             token_required=bool(station.token), offline_after=station.offline_after,
                                             started=station.started,
-                                            firmware=[fam for _, fam in firmware_files()]))
-            if u.path == "/firmware/manifest.json":
-                files = firmware_files()
+                                            firmware=[FIRMWARE_LABELS.get(hw, fam) for _, fam, hw in firmware_files()],
+                                            firmware_hardware=sorted({hw for _, _, hw in firmware_files()})))
+            if u.path in ("/firmware/manifest.json", "/firmware/manifest-carrier.json"):
+                hw = "carrier" if u.path.endswith("-carrier.json") else "devkit"
+                files = [f for f in firmware_files() if f[2] == hw]
                 if not files:
-                    return self._json(404, {"ok": False, "error": "no firmware in webapp/firmware/"})
+                    return self._json(404, {"ok": False, "error": f"no {hw} firmware in webapp/firmware/"})
                 return self._json(200, dict(name="Worker Safety Monitor", version=VERSION,
                                             new_install_prompt_erase=True,
                                             builds=[dict(chipFamily=fam, parts=[dict(
-                                                path=f"worker_safety_{chip}.bin", offset=0)]) for chip, fam in files]))
+                                                path=f"worker_safety_{name}.bin", offset=0)]) for name, fam, _ in files]))
             if u.path.startswith("/firmware/"):
                 return self._file(FIRMWARE_DIR, u.path[len("/firmware/"):])
             self._json(404, {"ok": False, "error": "unknown path"})

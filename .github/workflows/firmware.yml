@@ -34,13 +34,16 @@ jobs:
           cmp firmware/main/demo_fall.h /tmp/demo_fall.committed.h
 
   build:
-    name: Build ${{ matrix.target }}
+    name: Build ${{ matrix.name }}
     runs-on: ubuntu-latest
     container: espressif/idf:v5.5.6
     strategy:
       fail-fast: false
       matrix:
-        target: [esp32, esp32s3]
+        include:
+          - { name: esp32, target: esp32, defaults: "sdkconfig.defaults" }
+          - { name: esp32s3, target: esp32s3, defaults: "sdkconfig.defaults" }
+          - { name: xiao_esp32s3, target: esp32s3, defaults: "sdkconfig.defaults;sdkconfig.defaults.xiao_esp32s3" }
     steps:
       - uses: actions/checkout@v5
       - name: Build
@@ -49,15 +52,16 @@ jobs:
         run: |
           git config --global --add safe.directory '*'
           . $IDF_PATH/export.sh
-          idf.py set-target ${{ matrix.target }} build
-          idf.py size
+          idf.py -B build -D SDKCONFIG=build/sdkconfig -D SDKCONFIG_DEFAULTS="${{ matrix.defaults }}" set-target ${{ matrix.target }} build
+          idf.py -B build -D SDKCONFIG=build/sdkconfig size
+          grep -E "CONFIG_SAFETY_(I2C|BUTTON|BUZZER|VIBRATION|LED)_|CONFIG_ESP_CONSOLE_(UART|USB)" build/sdkconfig
           cd build
-          esptool.py --chip ${{ matrix.target }} merge_bin -o worker_safety_${{ matrix.target }}.bin @flash_args
+          esptool.py --chip ${{ matrix.target }} merge_bin -o worker_safety_${{ matrix.name }}.bin @flash_args
       - uses: actions/upload-artifact@v4
         with:
-          name: firmware-${{ matrix.target }}
+          name: firmware-${{ matrix.name }}
           path: |
-            firmware/build/worker_safety_${{ matrix.target }}.bin
+            firmware/build/worker_safety_${{ matrix.name }}.bin
             firmware/build/worker_safety.bin
             firmware/build/bootloader/bootloader.bin
             firmware/build/partition_table/partition-table.bin

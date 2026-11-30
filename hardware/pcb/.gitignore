@@ -1,0 +1,5 @@
+drc_report.txt
+*-backups/
+*.kicad_prl
+fp-info-cache
+/bom.csv

@@ -9,6 +9,11 @@ browser and configured from a phone.
 > demonstrations only. Never ask anyone to fall for real except carefully, onto a
 > mattress, with someone present.
 
+> **Two ways to build it.** Wire an ESP32 DevKit on a breadboard as below, or order the
+> small **carrier PCB** for a Seeed XIAO ESP32S3 ([`hardware/pcb/`](hardware/pcb/README.md):
+> Gerbers ready to upload, parts list, assembly). The carrier has its own pins and
+> firmware build; steps 4-8 below are the same for both.
+
 ## 1. Parts (about USD 15-25)
 
 | Part | Notes |

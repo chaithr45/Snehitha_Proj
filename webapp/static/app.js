@@ -640,10 +640,14 @@ const Setup = {
     const secure = window.isSecureContext;
     const nameInput = h("input", { type: "text", value: S.me, placeholder: "e.g. Priya (site supervisor)",
       oninput: (e) => { S.me = e.target.value.trim(); store("wsm.name", S.me); } });
+    const hardware = { devkit: ["/firmware/manifest.json", "ESP32 or ESP32-S3 DevKit wired as in HARDWARE.md"],
+      carrier: ["/firmware/manifest-carrier.json", "Worker Safety carrier board with a XIAO ESP32S3 (hardware/pcb)"] };
     const flashStep = info.firmware && info.firmware.length ? [
-      h("p", {}, `Firmware ready for: ${info.firmware.join(", ")}. Plug the board into this computer with a USB data cable, then:`),
-      secure ? h("esp-web-install-button", { manifest: "/firmware/manifest.json" }) :
+      h("p", {}, `Firmware ready for: ${info.firmware.join(", ")}. Plug the board into this computer with a USB data cable, then install the build for your hardware:`),
+      secure ? (info.firmware_hardware || ["devkit"]).filter((k) => hardware[k]).map((k) => h("div", { class: "addr" },
+        h("esp-web-install-button", { manifest: hardware[k][0] }), h("span", {}, hardware[k][1]))) :
         h("p", { class: "note warn" }, "Flashing from the browser needs this page opened as http://localhost:" + (info.port || 8080) + " on the computer the board is plugged into, in Chrome or Edge."),
+      h("p", { class: "muted" }, "If the browser cannot connect: hold the board's BOOT button while plugging in the USB cable, then try again."),
     ] : [
       h("p", {}, "No firmware file is in ", h("code", {}, "webapp/firmware/"), " yet. Either:"),
       h("ul", {},
@@ -663,7 +667,7 @@ const Setup = {
       h("section", { class: "step" },
         h("h2", {}, "3. Connect the device to Wi-Fi"),
         h("ol", {},
-          h("li", {}, "Power the device. On its first start it opens its own Wi-Fi network called ", h("strong", {}, "WorkerSafety-XXXX"), " and its LED blinks fast. To return to this mode later, hold the button for 10 s (not while plugging it in: that starts the chip's flashing mode)."),
+          h("li", {}, "Power the device. On its first start it opens its own Wi-Fi network called ", h("strong", {}, "WorkerSafety-XXXX"), " and its LED blinks fast. To return to this mode later, hold the button for 10 s (on a DevKit, not while plugging it in: that starts the chip's flashing mode)."),
           h("li", {}, "Join that network with your phone. The setup page opens by itself; if not, go to ", h("code", {}, "http://192.168.4.1"), "."),
           h("li", {}, "Choose your Wi-Fi network, enter its password, the server address from step 1 and the worker's name, then Save."),
           h("li", {}, "The device restarts, joins your Wi-Fi and appears on the Overview page within a few seconds. Its LED blinks slowly when it is connected."))),

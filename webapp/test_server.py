@@ -246,6 +246,14 @@ class ServerTest(unittest.TestCase):
         with urllib.request.urlopen(base + "/firmware/worker_safety_esp32.bin", timeout=5) as r:
             self.assertEqual((r.status, r.read()[:1]), (200, b"\xe9"))
         self.assertEqual(json.loads(get(base, "/api/info")[1])["firmware"], ["ESP32"])
+        self.assertEqual(get(base, "/firmware/manifest-carrier.json")[0], 404)  # no carrier image yet
+        with open(os.path.join(tmp, "worker_safety_xiao_esp32s3.bin"), "wb") as f:
+            f.write(b"\xe9" + b"\0" * 63)
+        man = json.loads(get(base, "/firmware/manifest-carrier.json")[1])
+        self.assertEqual(man["builds"], [{"chipFamily": "ESP32-S3", "parts": [{"path": "worker_safety_xiao_esp32s3.bin", "offset": 0}]}])
+        self.assertEqual(json.loads(get(base, "/firmware/manifest.json")[1])["builds"][0]["chipFamily"], "ESP32")  # DevKit list unchanged
+        info = json.loads(get(base, "/api/info")[1])
+        self.assertEqual((info["firmware"], info["firmware_hardware"]), (["ESP32", "XIAO ESP32S3 carrier board"], ["carrier", "devkit"]))
 
     def test_test_alert_and_rename(self):
         base, st = self.start()

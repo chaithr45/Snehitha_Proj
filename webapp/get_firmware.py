@@ -6,9 +6,9 @@ page offers it to the browser flasher (Chrome or Edge, page opened as http://loc
     python webapp/get_firmware.py --tag v2.0.0
     python webapp/get_firmware.py --repo you/your-fork
 
-If the repository is private, download worker_safety_esp32.bin (and/or
-worker_safety_esp32s3.bin) from its Releases page, or from the "firmware-esp32" artifact
-of a GitHub Actions run, and copy it into webapp/firmware/ yourself.
+If the repository is private, download worker_safety_esp32.bin, worker_safety_esp32s3.bin
+(DevKits) or worker_safety_xiao_esp32s3.bin (carrier board) from its Releases page, or from
+the "firmware-..." artifacts of a GitHub Actions run, and copy it into webapp/firmware/ yourself.
 """
 import argparse
 import json
@@ -18,7 +18,7 @@ import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-NAMES = ("worker_safety_esp32.bin", "worker_safety_esp32s3.bin")
+NAMES = ("worker_safety_esp32.bin", "worker_safety_esp32s3.bin", "worker_safety_xiao_esp32s3.bin")
 
 
 def main():

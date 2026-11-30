@@ -7,6 +7,7 @@ SpO2, and alerts a supervisor's web app over Wi-Fi.
 | I want to... | Go to |
 |---|---|
 | Build the real device and demo it (parts, wiring, browser flashing, phone setup) | [`HARDWARE.md`](HARDWARE.md) |
+| Order and build the carrier PCB (XIAO ESP32S3 + GY-521, Gerbers ready to upload) | [`hardware/pcb/`](hardware/pcb/README.md) |
 | Run the supervisor web app (or try it with simulated workers) | `python webapp/server.py --demo 3`, then http://localhost:8080 |
 | Show a live demo without any hardware (firmware in the ESP32 emulator) | [`DEMO.md`](DEMO.md) |
 | Read the paper and its results | [`paper/main.pdf`](paper/main.pdf), [`research/RESULTS.md`](research/RESULTS.md) |
@@ -39,6 +40,7 @@ SpO2, and alerts a supervisor's web app over Wi-Fi.
 | `firmware/` | Phase 2: ESP32 firmware, C port of the pipeline, tests ([README](firmware/README.md)) |
 | `webapp/` | Supervisor web app: live dashboard, alerts and acknowledgments, history, setup page with browser flasher, simulator, tests |
 | `HARDWARE.md`, `docs/wiring.svg` | Parts list, wiring, flashing, phone setup, calibration, demo script, troubleshooting |
+| `hardware/pcb/` | Carrier PCB v1 for a XIAO ESP32S3: generated KiCad board, DRC, Gerber zip, BOM, 1:1 print, assembly guide |
 | `research/` | `experiments.py` (5-fold CV of the CNN, ablations, random forest and threshold baselines, sensor-rotation robustness, statistics) and its results |
 | `paper/` | IEEE-format paper (`main.tex`, `refs.bib`, `main.pdf`) |
 | `docs/Project_Report.pdf`, `docs/Project_Report.docx` | Detailed project report (Phase 1 and Phase 2; written before the web app, hardware kit and cross-validated results) |

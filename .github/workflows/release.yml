@@ -13,12 +13,15 @@ permissions:
 
 jobs:
   build:
-    name: Build ${{ matrix.target }}
+    name: Build ${{ matrix.name }}
     runs-on: ubuntu-latest
     container: espressif/idf:v5.5.6
     strategy:
       matrix:
-        target: [esp32, esp32s3]
+        include:
+          - { name: esp32, target: esp32, defaults: "sdkconfig.defaults" }
+          - { name: esp32s3, target: esp32s3, defaults: "sdkconfig.defaults" }
+          - { name: xiao_esp32s3, target: esp32s3, defaults: "sdkconfig.defaults;sdkconfig.defaults.xiao_esp32s3" }
     steps:
       - uses: actions/checkout@v5
       - name: Build and merge into one image
@@ -27,13 +30,13 @@ jobs:
         run: |
           git config --global --add safe.directory '*'
           . $IDF_PATH/export.sh
-          idf.py set-target ${{ matrix.target }} build
+          idf.py -B build -D SDKCONFIG=build/sdkconfig -D SDKCONFIG_DEFAULTS="${{ matrix.defaults }}" set-target ${{ matrix.target }} build
           cd build
-          esptool.py --chip ${{ matrix.target }} merge_bin -o worker_safety_${{ matrix.target }}.bin @flash_args
+          esptool.py --chip ${{ matrix.target }} merge_bin -o worker_safety_${{ matrix.name }}.bin @flash_args
       - uses: actions/upload-artifact@v4
         with:
-          name: merged-${{ matrix.target }}
-          path: firmware/build/worker_safety_${{ matrix.target }}.bin
+          name: merged-${{ matrix.name }}
+          path: firmware/build/worker_safety_${{ matrix.name }}.bin
 
   publish:
     name: Publish release
@@ -50,6 +53,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -l
-          gh release create "$GITHUB_REF_NAME" worker_safety_esp32.bin worker_safety_esp32s3.bin \
+          gh release create "$GITHUB_REF_NAME" worker_safety_esp32.bin worker_safety_esp32s3.bin worker_safety_xiao_esp32s3.bin \
             --repo "$GITHUB_REPOSITORY" --title "Firmware $GITHUB_REF_NAME" \
-            --notes "Ready-to-flash firmware (one image per chip, write at address 0x0). Easiest: python webapp/get_firmware.py, then the web app's Setup page flashes it from the browser. Or: esptool.py --chip esp32 write_flash 0x0 worker_safety_esp32.bin. See HARDWARE.md."
+            --notes "Ready-to-flash firmware (one image per board, write at address 0x0): esp32 / esp32s3 for DevKits wired as in HARDWARE.md, xiao_esp32s3 for the carrier board in hardware/pcb. Easiest: python webapp/get_firmware.py, then the web app's Setup page flashes it from the browser. Or: esptool.py --chip esp32 write_flash 0x0 worker_safety_esp32.bin. See HARDWARE.md."

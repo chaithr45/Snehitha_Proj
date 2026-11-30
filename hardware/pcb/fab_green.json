@@ -1,0 +1,14 @@
+{
+  "board": {
+    "background": "rgb(255, 255, 255)",
+    "copper": { "f": "rgb(46, 120, 62)", "b": "rgb(46, 120, 62)" },
+    "f_mask": "rgb(196, 200, 204)",
+    "b_mask": "rgb(196, 200, 204)",
+    "f_silks": "rgb(250, 250, 250)",
+    "b_silks": "rgb(250, 250, 250)",
+    "edge_cuts": "rgb(20, 60, 30)",
+    "via_through": "rgb(46, 120, 62)",
+    "plated_hole": "rgb(30, 30, 30)"
+  },
+  "meta": { "name": "fab_green", "version": 5 }
+}
