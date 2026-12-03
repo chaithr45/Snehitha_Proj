@@ -48,9 +48,34 @@ Upload **[`fab/worker_safety_carrier_gerbers.zip`](fab/worker_safety_carrier_ger
 | Solder mask / silkscreen | any colour / white |
 | Everything else | default (no castellated holes, no edge plating, no stencil needed) |
 
-You do not need the assembly service: everything is hand-solderable. If you do use one,
-[`fab/bom.csv`](fab/bom.csv) and [`fab/positions.csv`](fab/positions.csv) (origin = the
-board's bottom-left corner) list the surface-mount parts.
+Everything is hand-solderable. **No soldering iron?** See the next section.
+
+### No soldering: let the PCB maker assemble it
+
+Turn on **assembly** in the order form and upload:
+
+* BOM: [`fab/assembly_bom.csv`](fab/assembly_bom.csv) (manufacturer part numbers; through-hole
+  parts marked THT; J6 marked DNP = do not place)
+* Placement: [`fab/positions.csv`](fab/positions.csv) (surface-mount parts, origin = the
+  board's bottom-left corner, mm)
+
+They solder all the small parts, the button, the buzzer and the battery socket, and fit
+**female pin sockets** for the XIAO and the GY-521 and pin headers for the MAX30102, the
+motor and the power jumper. Then nothing needs soldering on your side:
+
+* buy the **XIAO ESP32S3 pre-soldered** (pins already attached) and plug it into U1, USB-C
+  toward the board edge marked "USB-C";
+* buy a **GY-521 with its pins already soldered** (pins pointing down from the side without
+  components) and plug it into J2 lying over "GY-521 above", components up, its VCC/GND/SCL/SDA
+  on the pads labelled VCC/GND/SCL/SDA;
+* connect the MAX30102 (pre-soldered pins) to J3 with **4 female-to-female jumper wires**:
+  3V3 (square pad) to VIN, then GND, SCL, SDA;
+* put the jumper cap on J5 pins 1-2, and power the board from a **USB power bank** through
+  the XIAO's USB-C (the LiPo needs two wires soldered to the XIAO's battery pads; leave it
+  for later).
+
+If they offer it, you can also send them the XIAO and GY-521 to solder on directly.
+Ask them to confirm through-hole assembly and part availability before paying.
 
 ## 3. Parts for one board
 

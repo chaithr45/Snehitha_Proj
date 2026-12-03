@@ -1,0 +1,20 @@
+Designator,Quantity,Value,Footprint,Type,Fit,Manufacturer,MPN,Note
+"R1,R3",2,100R,0805,SMD,Yes,Yageo,RC0805FR-07100RL,1% 0805 resistor
+"R2,R4",2,100k,0805,SMD,Yes,Yageo,RC0805FR-07100KL,1% 0805 resistor
+R5,1,10k,0805,SMD,Yes,Yageo,RC0805FR-0710KL,1% 0805 resistor
+R6,1,470R,0805,SMD,Yes,Yageo,RC0805FR-07470RL,1% 0805 resistor
+"R7,R8",2,220k,0805,SMD,Yes,Yageo,RC0805FR-07220KL,1% 0805 resistor
+C1,1,10uF 10V X5R,0805,SMD,Yes,Samsung,CL21A106KPFNNNE,
+"C2,C3",2,100nF 50V X7R,0805,SMD,Yes,Samsung,CL21B104KBCNNNC,
+"Q1,Q2",2,AO3400A,SOT-23,SMD,Yes,Alpha & Omega,AO3400A,N-channel MOSFET (pin 1 G / 2 S / 3 D)
+"D1,D2",2,1N4148W,SOD-123,SMD,Yes,Diodes Inc,1N4148W-7-F,cathode band to the silkscreen bar
+LED1,1,Green LED,0805,SMD,Yes,Lite-On,LTST-C170KGKT,any 0805 LED; cathode toward the closed end of the outline
+SW1,1,Tactile switch 6x6 mm,SW_PUSH_6mm (THT),THT,Yes,Omron,B3F-1000,or any 6x6 mm 4-pin through-hole switch
+BZ1,1,Active buzzer 3V 12 mm,12 mm 7.6 mm pitch (THT),THT,Yes,generic,TMB12A03,any 3 V active (self-oscillating) buzzer with 7.6 mm pin spacing; + leg in the hole marked +
+U1,2,Female header 1x7 2.54 mm,2 x (1x7) 2.54 mm (THT),THT,Yes,generic,1x7 female header 8.5 mm,socket for the XIAO ESP32S3 (customer plugs in a pre-soldered XIAO)
+J2,1,Female header 1x8 2.54 mm,1x8 2.54 mm (THT),THT,Yes,generic,1x8 female header 8.5 mm,socket for the GY-521 module (customer plugs it in)
+J3,1,Male header 1x4 2.54 mm,1x4 2.54 mm (THT),THT,Yes,generic,1x4 straight pin header,MAX30102 connects here with jumper wires
+J5,1,Male header 1x3 2.54 mm + jumper cap,1x3 2.54 mm (THT),THT,Yes,generic,1x3 straight pin header + 2.54 mm jumper,power switch: jumper on pins 1-2 = ON
+J7,1,Male header 1x2 2.54 mm,1x2 2.54 mm (THT),THT,Yes,generic,1x2 straight pin header,vibration motor (optional)
+J4,1,JST PH 2-pin side entry,JST_PH_S2B-PH-K (THT),THT,Yes,JST,S2B-PH-K-S,battery socket (optional)
+J6,0,battery wires,-,-,DNP,-,-,do not place: wires to the XIAO's battery pads are added later by hand

@@ -3,14 +3,15 @@
 #   hardware/pcb/build.sh            (needs KiCad 7: kicad-cli and its Python module)
 # Output in hardware/pcb/fab/:
 #   worker_safety_carrier_gerbers.zip   upload this to the PCB maker (Gerbers + drill file)
-#   bom.csv, positions.csv              only for an assembly service
+#   bom.csv, positions.csv              parts list and SMD positions
+#   (assembly_bom.csv, written by hand, is the parts list for an assembly service)
 #   print_1to1.pdf                      print at 100 % to check the XIAO pin spacing
 set -euo pipefail
 cd "$(dirname "$0")"
 PY=${KICAD_PYTHON:-/usr/bin/python3}
 BOARD=worker_safety_carrier.kicad_pcb
 OUT=fab
-rm -rf "$OUT" && mkdir -p "$OUT/gerbers"
+rm -rf "$OUT/gerbers" && mkdir -p "$OUT/gerbers"     # fab/assembly_bom.csv is hand-written: keep it
 
 "$PY" make_board.py
 "$PY" drc.py                                   # stops here on any DRC error or unrouted net
