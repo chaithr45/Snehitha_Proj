@@ -2,7 +2,7 @@
 phase1_outputs/
 *_cache.npz
 
-# Dataset folders -- download from the dataset-v1 release instead
+# Dataset folders (KFall is licensed per user: request it from its authors, never commit it)
 sensor_data_new/
 label_data_new/
 

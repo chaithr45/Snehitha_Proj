@@ -61,3 +61,34 @@ Each cell: falls detected / false alarms per hour.
 | 1D-CNN, 3.84 s window | 100.00 ± 0.00 | 99.79 ± 0.34 | 0.89 ± 1.46 |
 | Random forest, 38 features | 99.83 ± 0.21 | 100.00 ± 0.00 | 0.00 ± 0.00 |
 | Impact + posture thresholds | 99.96 ± 0.08 | 99.78 ± 0.25 | 0.93 ± 1.10 |
+
+## Second dataset: SisFall (no retraining)
+
+`sisfall_eval.py` runs the deployed int8 model and the KFall-tuned threshold rule on all
+4,505 SisFall recordings (38 subjects, 1,798 falls, 14.5 h of activities), with the device
+decision rule. Falls are scored from the peak of |a|. Results in `results/sisfall.json`.
+
+| Detector | Mounting | Falls detected [95 % CI] | False alarms / h [95 % CI] | Median latency |
+|---|---|---|---|---|
+| 1D-CNN, int8 | as worn | 98.67 % [98.02, 99.14] | 11.3 [9.6, 13.2] | 0.88 s |
+| 1D-CNN, int8 | 45° off | 96.55 % [95.60, 97.35] | 28.8 [26.1, 31.7] | 0.87 s |
+| 1D-CNN, int8 | 45° off, then calibrated | 98.39 % [97.69, 98.92] | 13.8 [12.0, 15.9] | 0.88 s |
+| Impact + posture thresholds | as worn | 96.94 % [96.04, 97.69] | 0.28 [0.07, 0.70] | 3.08 s |
+| Impact + posture thresholds | 45° off | 90.38 % [88.92, 91.70] | 13.2 [11.4, 15.2] | 3.08 s |
+| Impact + posture thresholds | 45° off, then calibrated | 95.61 % [94.55, 96.51] | 0.76 [0.38, 1.35] | 3.08 s |
+
+McNemar (CNN, per recording): calibrated 45° vs uncalibrated 45°: 166 vs 24, p < 1e-26;
+calibrated 45° vs as worn: 29 vs 31, p = 0.90. Of the CNN's 164 false alarms, 145 were
+during jogging, fast stairs, stumbling and jumping (3.7 h).
+
+![SisFall](results/fig_sisfall.png)
+
+## KFall and SisFall together
+
+`pooled_eval.py`: the same network and training recipe, 5-fold CV grouped by subject over
+all 70 subjects. Results in `results/pooled.json`.
+
+| Test set | Falls detected | False alarms / h | Median latency |
+|---|---|---|---|
+| SisFall | 1786 / 1798 (99.33 %) | 2.3 (33 in 14.5 h) | 0.83 s |
+| KFall | 2346 / 2346 (100 %) | 1.6 (10 in 6.3 h; 0.79 when trained on KFall alone, p = 0.23) | 0.78 s |

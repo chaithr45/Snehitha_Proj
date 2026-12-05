@@ -390,7 +390,7 @@ def plot_robustness(rob, path):
     ink, muted, grid = "#191919", "#666666", "#e3e3e3"
     colors = {"cnn": "#257de0", "cnn_noaug": "#f47230", "rf": "#00b894", "thr": "#f2a600"}
     marker = {"cnn": "o", "cnn_noaug": "s", "rf": "^", "thr": "D"}
-    short = {"cnn": "1D-CNN", "cnn_noaug": "1D-CNN, no aug.", "rf": "Random forest", "thr": "Thresholds"}
+    short = {"cnn": "1D CNN", "cnn_noaug": "1D CNN, no augmentation", "rf": "Random forest", "thr": "Impact and posture rule"}
     fig, ax = plt.subplots(1, 2, figsize=(7.2, 2.8))
     for a, key, title in ((ax[0], "sensitivity", "Falls detected (%)"), (ax[1], "fa_per_h", "False alarms per hour")):
         a.spines[["top", "right"]].set_visible(False)
@@ -422,7 +422,7 @@ def plot_latency(lat, path):
     import matplotlib.pyplot as plt
     ink, muted, grid = "#191919", "#666666", "#e3e3e3"
     colors = {"cnn": "#257de0", "rf": "#00b894", "thr": "#f2a600"}
-    short = {"cnn": "1D-CNN", "rf": "Random forest", "thr": "Thresholds"}
+    short = {"cnn": "1D CNN", "rf": "Random forest", "thr": "Impact and posture rule"}
     fig, a = plt.subplots(figsize=(3.5, 2.6))
     a.spines[["top", "right"]].set_visible(False)
     a.spines[["left", "bottom"]].set_color(grid)

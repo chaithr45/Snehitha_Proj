@@ -41,7 +41,7 @@ SpO2, and alerts a supervisor's web app over Wi-Fi.
 | `webapp/` | Supervisor web app: live dashboard, alerts and acknowledgments, history, setup page with browser flasher, simulator, tests |
 | `HARDWARE.md`, `docs/wiring.svg` | Parts list, wiring, flashing, phone setup, calibration, demo script, troubleshooting |
 | `hardware/pcb/` | Carrier PCB v1 for a XIAO ESP32S3: generated KiCad board, DRC, Gerber zip, BOM, 1:1 print, assembly guide |
-| `research/` | `experiments.py` (5-fold CV of the CNN, ablations, random forest and threshold baselines, sensor-rotation robustness, statistics) and its results |
+| `research/` | `experiments.py` (5-fold CV of the CNN, ablations, random forest and threshold baselines, sensor-rotation robustness, statistics), `sisfall_eval.py` (deployed model tested on SisFall, with calibration), `pooled_eval.py` (training on KFall and SisFall together) and their results |
 | `paper/` | IEEE-format paper (`main.tex`, `refs.bib`, `main.pdf`) |
 | `docs/Project_Report.pdf`, `docs/Project_Report.docx` | Detailed project report (Phase 1 and Phase 2; written before the web app, hardware kit and cross-validated results) |
 | `docs/Presentation.pptx`, `docs/Presentation.pdf` | 14-slide presentation with speaker notes (same date as the report); the name line on the title slide is editable |
@@ -75,7 +75,8 @@ python phase1_pipeline.py --data kfall --cv 5
 - Outputs go to `phase1_outputs/` (change with `--out`). The first run caches the
   parsed dataset as `kfall_cache.npz` there, so later runs start in seconds.
 - `--synthetic` runs a ~15 s smoke test without any dataset.
-- `--dataset sisfall --data path/to/SisFall_dataset` uses SisFall instead (not yet run).
+- `--dataset sisfall --data path/to/SisFall_dataset` trains on SisFall alone (never run). The SisFall
+  results below come from `research/sisfall_eval.py` and `research/pooled_eval.py`.
 - A full run with `--cv 5` takes about 20 minutes on a 4-core CPU.
 
 ## Results (KFall, 6 test subjects never seen in training)
@@ -132,6 +133,30 @@ firmware's two-pose calibration keeps a worn device close to 0°.
 
 ![robustness](research/results/fig_robustness.png)
 
+## Second dataset: SisFall
+
+SisFall comes from another sensor (ADXL345 + ITG3200 at 200 Hz) and other people: 4,505
+recordings, 38 subjects of whom 15 are aged 60 to 75, 1,798 falls, 14.5 h of activities.
+
+| Detector | Falls detected | False alarms / h | Median time to alarm |
+|---|---|---|---|
+| CNN trained on KFall only (the deployed int8 model, unchanged) | 1774 / 1798 (98.7 %) | 11.3 | 0.88 s |
+| Impact + posture thresholds (values tuned on KFall) | 1743 / 1798 (96.9 %) | 0.28 | 3.08 s |
+| CNN trained on KFall + SisFall (5-fold CV over all 70 subjects) | 1786 / 1798 (99.3 %) | 2.3 | 0.83 s |
+
+- 145 of the 164 false alarms of the KFall-only model came from jogging, fast stairs,
+  stumbling and jumping, which KFall barely contains. Training on both datasets removes
+  most of them, and the combined model still detects all 2,346 KFall falls (1.6 false
+  alarms/h, not significantly different from 0.79, p = 0.23).
+- Calibration: with the sensor turned 45°, the deployed model drops to 96.6 % and 28.8
+  false alarms/h. After the two-pose calibration (poses taken from SisFall's bending
+  task) it is back to 98.4 %, statistically the same as a correctly worn sensor
+  (McNemar p = 0.90).
+- Per-task numbers, confidence intervals and the axis check: `research/results/sisfall.json`
+  and `pooled.json`.
+
+![SisFall](research/results/fig_sisfall.png)
+
 ## Phase 2 firmware in short
 
 See [`firmware/README.md`](firmware/README.md). Beyond running the model, the device:
@@ -164,7 +189,8 @@ ESP-IDF builds for ESP32 and ESP32-S3, and a 250 s scenario run in the ESP32 emu
 - LoRa alert link (Wi-Fi works now)
 
 **Validation (for the paper)**
-- Cross-dataset test on SisFall (`--dataset sisfall` is supported) and recordings from the device itself
+- Recordings from the device itself (the SisFall cross-dataset test is done, see above)
+- Ship a model trained on KFall + SisFall (final run on all subjects) to cut false alarms during vigorous work
 - Calibrate SpO2 against a reference oximeter
 - Real-world tests with the device; report false alarms per hour of wear
 - Validation subjects that are harder for the model, so the threshold choice is data-driven
